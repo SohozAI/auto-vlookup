@@ -52,7 +52,7 @@ python build.py
 Free code signing provided by [SignPath.io](https://signpath.io), certificate by
 [SignPath Foundation](https://signpath.org).
 
-- **Author / Reviewer / Approver:** Monir Hossain — https://github.com/<your-username>
+- **Author / Reviewer / Approver:** Monir Hossain — https://github.com/SohozAI
 
 প্রতিটি রিলিজের সাইনিং অনুরোধ Approver হাতে অনুমোদন করেন। সোর্স ও বিল্ড স্ক্রিপ্ট এই
 রিপোজিটরিতেই রক্ষণাবেক্ষণ করা হয়; প্রকাশিত বাইনারি এই সোর্স থেকে স্বয়ংক্রিয় (CI) বিল্ডের ফল।

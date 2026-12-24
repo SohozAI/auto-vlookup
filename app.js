@@ -219,10 +219,10 @@ function compare2(A,B,pairs,mode){
   for(const r of ["name","father","mother","spouse","nid","mobile","account","dob"]) if(rp[r]) put(...rp[r]); pairs.forEach(p=>put(...p));
   return {n:[A.rows.length,B.rows.length],changedRows:new Set(res.changed.map(c=>c[0])).size,
     main:["uncommon","removed","added","both"], choose:[...bc,...ac,which,rowCol], t:{
-    uncommon:{title:"সব আনকমন",cols:[which,rowCol,...bc,...ac],rows:[...only1,...only2]},
+    uncommon:{title:"সব জায়গায় নেই",cols:[which,rowCol,...bc,...ac],rows:[...only1,...only2]},
     removed:{title:"শুধু প্রথম ফাইলে",cols:[rowCol,...bc.filter(k=>inA.has(k.id)),...ac],rows:only1},
     added:{title:"শুধু দ্বিতীয় ফাইলে",cols:[rowCol,...bc],rows:only2},
-    both:{title:"দুই ফাইলেই আছে",cols:[rowCol,...bc,...ac],rows:res.both.map(([x,y])=>[1,x,y])},
+    both:{title:"সব জায়গায় আছে",cols:[rowCol,...bc,...ac],rows:res.both.map(([x,y])=>[1,x,y])},
     changed:{title:"তথ্য আলাদা",cols:[rowCol,...main,fx("যে তথ্য আলাদা",0),fx("প্রথম ফাইলে",1,"old"),fx("দ্বিতীয় ফাইলে",2,"new"),...rest],rows:res.changed.map(([x,...e])=>[1,x,null,e])},
     near:{title:"সম্ভবত একই",cols:[fx("কী কী মিলেছে",0),...side,...bc.filter(k=>!side.some(z=>z.id===k.id)),...ac],rows:near},
     dup:{title:"একের বেশি বার",cols:[which,rowCol,...bc,...ac],rows:res.dup},
@@ -249,8 +249,8 @@ function compareN(fs,parts){
   const whichCol={id:"which",n:"কোন কোন ফাইলে আছে",get:o=>o.files.map(i=>nm(i)).join(", ")};
   const valCols=uni.map((u,idx)=>({id:"c"+idx,n:u.n,get:o=>{const c=cmaps[o.fi].get(u.nk); return c==null?"":clean(o.row.a[c]);}}));
   const t={
-    common:{title:"সব ফাইলে আছে",desc:"এই তথ্যগুলো প্রতিটি ফাইলেই আছে।",cols:[rowCol,...valCols],rows:common},
-    uncommon:{title:"সব ফাইলে নেই",desc:"এই তথ্যগুলো অন্তত একটি ফাইলে নেই। ‘কোন কোন ফাইলে আছে’ কলামে দেখুন কোথায় আছে।",cols:[whichCol,rowCol,srcCol,...valCols],rows:uncommon}};
+    common:{title:"সব জায়গায় আছে",desc:"এই তথ্যগুলো প্রতিটি ফাইলেই আছে।",cols:[rowCol,...valCols],rows:common},
+    uncommon:{title:"সব জায়গায় নেই",desc:"এই তথ্যগুলো অন্তত একটি ফাইলে নেই। ‘কোন কোন ফাইলে আছে’ কলামে দেখুন কোথায় আছে।",cols:[whichCol,rowCol,srcCol,...valCols],rows:uncommon}};
   fs.forEach((f,fi)=>{ t["only"+fi]={title:"শুধু "+nm(fi)+"-এ",desc:"এই তথ্যগুলো শুধু "+nm(fi)+"-এ আছে, অন্য কোনো ফাইলে নেই।",cols:[rowCol,...valCols],rows:only[fi]}; });
   t.dup={title:"একই ফাইলে একের বেশি বার",desc:"একই ফাইলে একই তথ্য একের বেশি বার আছে।",cols:[whichCol,rowCol,srcCol,...valCols],rows:dup};
   t.blank={title:"মেলানোর ঘর ফাঁকা",desc:"যে কলাম ধরে মেলানো হয়েছে, এই সারিগুলোর সেই ঘর ফাঁকা।",cols:[rowCol,srcCol,...valCols],rows:blank};

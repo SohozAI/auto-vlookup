@@ -1,0 +1,17 @@
+# generated build artifacts (reproducible from source via build.py)
+অটো-ভি-লুকআপ.html
+exe/app.html
+exe/AutoVLookup.exe
+exe/*.pdb
+
+# local backups and scratch
+backup_*/
+*.old
+AutoVLookup_old*.exe
+
+# test data / outputs
+*.tmp
+
+# test / tool artifacts
+mf_out.json
+.commandcode/

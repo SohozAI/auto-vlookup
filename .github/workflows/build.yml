@@ -1,0 +1,58 @@
+name: build
+
+# Builds the browser page and the Windows desktop EXE from source, so the
+# artifact SignPath signs is a verifiable, automated build of this repository.
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install build dependencies
+        run: pip install fonttools brotli
+
+      - name: Build HTML + EXE
+        run: python build.py
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: auto-vlookup
+          path: |
+            অটো-ভি-লুকআপ.html
+            exe/AutoVLookup.exe
+          if-no-files-found: error
+
+  # ---------------------------------------------------------------------------
+  # After the free SignPath Foundation application is approved, add a signing
+  # job here using the official SignPath GitHub Action. It takes the artifact
+  # produced above, sends it to SignPath for approval + signing, and returns
+  # the signed EXE. See https://about.signpath.io/documentation/github-actions
+  #
+  #  sign:
+  #    needs: build
+  #    runs-on: ubuntu-latest
+  #    steps:
+  #      - uses: signpath/github-action-submit-signing-request@v1
+  #        with:
+  #          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+  #          organization-id: <your-signpath-org-id>
+  #          project-slug: auto-vlookup
+  #          signing-policy-slug: release-signing
+  #          github-artifact-id: ${{ ... }}
+  #          wait-for-completion: true
+  # ---------------------------------------------------------------------------

@@ -215,17 +215,16 @@ function compare2(A,B,pairs,mode){
   const rp=rolePairs(A,B), pool=s=>res.blank.filter(q=>q[0]===s).map(q=>q[1]);
   const near=nearPairs([...res.removed,...pool(0)],[...res.added,...pool(1)],rp,!!rp.name&&pairs.some(p=>p[1]===rp.name[1]));
   const side=[], put=(ca,cb)=>{ if(side.some(z=>z.id==="b"+cb)) return; const n=B.cols.find(k=>k.c===cb).n, cls=(s,x,y)=>differs(x.a[cb],y.a[ca])?1:0;
-    side.push({side:1,id:"b"+cb,n:n+" (প্রথম ফাইলে)",get:(s,x,y)=>clean(y.a[ca]),cls:(...q)=>cls(...q)?"old":""},{side:1,id:"b"+cb,n:n+" (দ্বিতীয় ফাইলে)",get:(s,x)=>clean(x.a[cb]),cls:(...q)=>cls(...q)?"new":""}); };
+    side.push({side:1,id:"b"+cb,n:n+" (পুরনো তালিকায়)",get:(s,x,y)=>clean(y.a[ca]),cls:(...q)=>cls(...q)?"old":""},{side:1,id:"b"+cb,n:n+" (নতুন তালিকায়)",get:(s,x)=>clean(x.a[cb]),cls:(...q)=>cls(...q)?"new":""}); };
   for(const r of ["name","father","mother","spouse","nid","mobile","account","dob"]) if(rp[r]) put(...rp[r]); pairs.forEach(p=>put(...p));
   return {n:[A.rows.length,B.rows.length],changedRows:new Set(res.changed.map(c=>c[0])).size,
-    main:["uncommon","removed","added","both"], choose:[...bc,...ac,which,rowCol], t:{
-    uncommon:{title:"সব জায়গায় নেই",cols:[which,rowCol,...bc,...ac],rows:[...only1,...only2]},
-    removed:{title:"শুধু প্রথম ফাইলে",cols:[rowCol,...bc.filter(k=>inA.has(k.id)),...ac],rows:only1},
-    added:{title:"শুধু দ্বিতীয় ফাইলে",cols:[rowCol,...bc],rows:only2},
-    both:{title:"সব জায়গায় আছে",cols:[rowCol,...bc,...ac],rows:res.both.map(([x,y])=>[1,x,y])},
-    changed:{title:"তথ্য আলাদা",cols:[rowCol,...main,fx("যে তথ্য আলাদা",0),fx("প্রথম ফাইলে",1,"old"),fx("দ্বিতীয় ফাইলে",2,"new"),...rest],rows:res.changed.map(([x,...e])=>[1,x,null,e])},
+    main:["both","added","removed"], choose:[...bc,...ac,which,rowCol], t:{
+    both:{title:"দুই তালিকায় আছে",cols:[rowCol,...bc,...ac],rows:res.both.map(([x,y])=>[1,x,y])},
+    added:{title:"নতুন যুক্ত হয়েছে",cols:[rowCol,...bc],rows:only2},
+    removed:{title:"বাদ পড়েছে",cols:[rowCol,...bc.filter(k=>inA.has(k.id)),...ac],rows:only1},
+    changed:{title:"তথ্য পরিবর্তিত",cols:[rowCol,...main,fx("যে তথ্য আলাদা",0),fx("পুরনো তালিকায়",1,"old"),fx("নতুন তালিকায়",2,"new"),...rest],rows:res.changed.map(([x,...e])=>[1,x,null,e])},
     near:{title:"সম্ভবত একই",cols:[fx("কী কী মিলেছে",0),...side,...bc.filter(k=>!side.some(z=>z.id===k.id)),...ac],rows:near},
-    dup:{title:"একের বেশি বার",cols:[which,rowCol,...bc,...ac],rows:res.dup},
+    dup:{title:"একই তালিকায় বারবার",cols:[which,rowCol,...bc,...ac],rows:res.dup},
     blank:{title:"মেলানো যায়নি",cols:[which,rowCol,...bc,...ac],rows:res.blank}}};
 }
 /* ---------- comparison: three or more files (common / uncommon across all of them) ---------- */
@@ -249,8 +248,8 @@ function compareN(fs,parts){
   const whichCol={id:"which",n:"কোন কোন ফাইলে আছে",get:o=>o.files.map(i=>nm(i)).join(", ")};
   const valCols=uni.map((u,idx)=>({id:"c"+idx,n:u.n,get:o=>{const c=cmaps[o.fi].get(u.nk); return c==null?"":clean(o.row.a[c]);}}));
   const t={
-    common:{title:"সব জায়গায় আছে",desc:"এই তথ্যগুলো প্রতিটি ফাইলেই আছে।",cols:[rowCol,...valCols],rows:common},
-    uncommon:{title:"সব জায়গায় নেই",desc:"এই তথ্যগুলো অন্তত একটি ফাইলে নেই। ‘কোন কোন ফাইলে আছে’ কলামে দেখুন কোথায় আছে।",cols:[whichCol,rowCol,srcCol,...valCols],rows:uncommon}};
+    common:{title:"সব ফাইলে আছে",desc:"এই তথ্যগুলো প্রতিটি ফাইলেই আছে।",cols:[rowCol,...valCols],rows:common},
+    uncommon:{title:"কোনো একটিতে নেই",desc:"এই তথ্যগুলো অন্তত একটি ফাইলে নেই। ‘কোন কোন ফাইলে আছে’ কলামে দেখুন কোথায় আছে।",cols:[whichCol,rowCol,srcCol,...valCols],rows:uncommon}};
   fs.forEach((f,fi)=>{ t["only"+fi]={title:"শুধু "+nm(fi)+"-এ",desc:"এই তথ্যগুলো শুধু "+nm(fi)+"-এ আছে, অন্য কোনো ফাইলে নেই।",cols:[rowCol,...valCols],rows:only[fi]}; });
   t.dup={title:"একই ফাইলে একের বেশি বার",desc:"একই ফাইলে একই তথ্য একের বেশি বার আছে।",cols:[whichCol,rowCol,srcCol,...valCols],rows:dup};
   t.blank={title:"মেলানোর ঘর ফাঁকা",desc:"যে কলাম ধরে মেলানো হয়েছে, এই সারিগুলোর সেই ঘর ফাঁকা।",cols:[rowCol,srcCol,...valCols],rows:blank};
@@ -269,16 +268,21 @@ function counted(draw=true){
 }
 
 /* ---------- the "what do you want to do" step ---------- */
-const targetTab=g=>g==="common"?(R&&R.t.common?"common":"both"):"uncommon";
+const targetTab=g=>g==="common"?(R&&R.t.common?"common":"both"):(R&&R.t.uncommon?"uncommon":"added");
 function buildGoal(){
-  const G=$("goal"); G.textContent=""; const ck=R.t.common?"common":"both";
+  const G=$("goal"); G.textContent=""; const two=!R.t.common;
   G.append(el("h2","কী করতে চান?"), el("p","এরপর আপনি চাইলে অন্য তালিকাও দেখতে পারবেন।"));
   const wrap=el("div"); wrap.className="goals";
-  const mk=(g,key,sub)=>{ const t=R.t[key], b=el("button"); b.className="goalbtn";
-    b.append(el("b",t.title),el("span",sub),el("i",bn(people(key,rowsOf(key)))+"টি"));
+  const cm=k=>people(k,rowsOf(k));
+  const btn=(g,title,sub,cnt)=>{ const b=el("button"); b.className="goalbtn";
+    b.append(el("b",title),el("span",sub),el("i",bn(cnt)+"টি"));
     b.onclick=()=>{goal=g;remember();gate();}; return b; };
-  wrap.append(mk("common",ck,"সব ফাইলে যে তথ্যগুলো একসঙ্গে আছে, সেগুলো দেখুন"),
-               mk("uncommon","uncommon","কোনো না কোনো ফাইলে যে তথ্যগুলো নেই, সেগুলো দেখুন"));
+  if(two) wrap.append(
+    btn("common","দুই তালিকায় আছে","দুই তালিকায় যে তথ্যগুলো একসঙ্গে আছে, সেগুলো দেখুন",cm("both")),
+    btn("uncommon","নতুন ও বাদ পড়েছে","নতুন যুক্ত হওয়া ও বাদ পড়া তথ্যগুলো দেখুন",cm("added")+cm("removed")));
+  else wrap.append(
+    btn("common","সব ফাইলে আছে","সব ফাইলে যে তথ্যগুলো একসঙ্গে আছে, সেগুলো দেখুন",cm("common")),
+    btn("uncommon","কোনো একটিতে নেই","কোনো না কোনো ফাইলে যে তথ্যগুলো নেই, সেগুলো দেখুন",cm("uncommon")));
   G.append(wrap);
 }
 function gate(){
@@ -303,8 +307,8 @@ async function run(){
   }catch(e){ console.error(e); R=null; gate(); $("msg").textContent="ফাইলগুলো মেলানো যায়নি। ফাইলগুলো আবার দিন।"; }
   finally{ $("busy").hidden=true; }
 }
-const DESC={uncommon:"এগুলো শুধু একটি ফাইলে আছে, অন্যটিতে নেই।",removed:"এগুলো দ্বিতীয় ফাইলে নেই।",added:"এগুলো প্রথম ফাইলে নেই।",both:"এগুলো দুই ফাইলেই আছে।",
-  changed:"এগুলো দুই ফাইলেই আছে, তবে কিছু তথ্য এক নয়।",near:"দুই ফাইলে পুরো মেলেনি, তবে একই ব্যক্তি হতে পারে। দেখে নিশ্চিত হোন।",dup:"একই ফাইলে একের বেশি বার আছে।",blank:"যে কলাম ধরে মেলানো হয়েছে, এগুলোর সেই ঘর ফাঁকা।"};
+const DESC={uncommon:"এগুলো অন্তত একটি ফাইলে নেই।",removed:"এগুলো পুরনো তালিকায় ছিল, নতুন তালিকায় নেই।",added:"এগুলো নতুন তালিকায় যুক্ত হয়েছে, পুরনো তালিকায় ছিল না।",both:"এগুলো দুই তালিকায়ই আছে।",
+  changed:"এগুলো দুই তালিকায়ই আছে, তবে কিছু তথ্য এক নয়।",near:"দুই তালিকায় পুরো মেলেনি, তবে একই ব্যক্তি হতে পারে। দেখে নিশ্চিত হোন।",dup:"একই তালিকায় একের বেশি বার আছে।",blank:"যে কলাম ধরে মেলানো হয়েছে, এগুলোর সেই ঘর ফাঁকা।"};
 function render(){
   const T=$("tabs"), z=R.t, main=R.main; T.textContent="";
   const count=k=>bn(people(k,rowsOf(k))), more=$("other");

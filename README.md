@@ -8,6 +8,11 @@ An offline tool that compares two or more Excel/CSV lists and instantly shows
 which records are **common to every file** and which are **missing from some
 file** — like VLOOKUP, without formulas.
 
+## ডাউনলোড / Download
+
+- [Windows অ্যাপ (AutoVLookup.exe)](https://github.com/SohozAI/auto-vlookup/releases/latest/download/AutoVLookup.exe)
+- [ব্রাউজার সংস্করণ (AutoVLookup.html)](https://github.com/SohozAI/auto-vlookup/releases/latest/download/AutoVLookup.html)
+
 ## মূল সুবিধা / Features
 
 - ২ থেকে ৮টি পর্যন্ত ফাইল একসঙ্গে তুলনা।
